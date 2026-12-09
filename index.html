@@ -34,14 +34,33 @@
     line-height:1.7;
     -webkit-font-smoothing:antialiased;
   }
-  /* ---------- page background: Glow (B案・確定) ---------- */
+
+  /* =========================================================
+     page backgrounds（試作・見比べ用）
+     data-bg="glow"    … 現在のB案（グロー）
+     data-bg="aurora"  … オーロラ
+     data-bg="grid"    … グリッド
+     data-bg="stars"   … スターズ
+     ========================================================= */
   body::before, body::after{
     content:"";position:fixed;inset:0;pointer-events:none;
   }
+  /* base gradient */
   body::before{
-    z-index:-2;
+    z-index:-3;
     background:linear-gradient(168deg,#101a36 0%,#0a0f22 42%,#03040a 100%);
+    transition:background .4s ease;
   }
+  body[data-bg="aurora"]::before{
+    background:linear-gradient(165deg,#131736 0%,#0b0e26 45%,#04050d 100%);
+  }
+  body[data-bg="grid"]::before{
+    background:linear-gradient(180deg,#0a1024 0%,#060a18 46%,#02030a 100%);
+  }
+  body[data-bg="stars"]::before{
+    background:linear-gradient(170deg,#05060f 0%,#030309 55%,#010102 100%);
+  }
+  /* overlay glow / readability shade */
   body::after{
     z-index:-1;
     background:
@@ -51,6 +70,157 @@
       radial-gradient(720px 480px at -6% 104%, rgba(34,211,238,.20), transparent 68%),
       radial-gradient(900px 520px at 50% 48%, rgba(20,28,58,.18), transparent 70%);
   }
+  body[data-bg="aurora"]::after{
+    background:
+      radial-gradient(900px 560px at 50% 30%, transparent 40%, rgba(2,3,10,.38) 100%),
+      linear-gradient(180deg, rgba(2,3,10,.10), transparent 30%, transparent 72%, rgba(2,3,10,.42));
+  }
+  body[data-bg="grid"]::after{
+    background:
+      radial-gradient(760px 360px at 50% -6%, rgba(34,211,238,.14), transparent 70%),
+      radial-gradient(620px 320px at 8% -4%, rgba(255,77,157,.12), transparent 70%),
+      linear-gradient(180deg, transparent 55%, rgba(2,3,10,.30));
+  }
+  body[data-bg="stars"]::after{
+    background:
+      radial-gradient(680px 420px at 18% 12%, rgba(139,92,246,.13), transparent 68%),
+      radial-gradient(760px 460px at 84% 30%, rgba(34,211,238,.10), transparent 70%),
+      radial-gradient(620px 420px at 62% 88%, rgba(255,77,157,.08), transparent 70%);
+  }
+
+  /* effect layer */
+  .bg-fx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+  .bg-fx > *{display:none}
+
+  /* --- aurora bands --- */
+  body[data-bg="aurora"] .band{display:block}
+  .band{
+    position:absolute;left:-25%;width:150%;border-radius:50%;
+    filter:blur(52px);mix-blend-mode:screen;will-change:transform,opacity;
+  }
+  .band.b1{
+    top:2%;height:36vh;opacity:.50;transform:rotate(-13deg);
+    background:linear-gradient(100deg, transparent 4%, rgba(255,77,157,.50) 30%, rgba(139,92,246,.45) 58%, rgba(34,211,238,.42) 82%, transparent 98%);
+    animation:aurora-drift-1 26s ease-in-out infinite alternate;
+  }
+  .band.b2{
+    top:26%;height:30vh;opacity:.34;transform:rotate(-9deg);
+    background:linear-gradient(100deg, transparent 8%, rgba(34,211,238,.48) 34%, rgba(52,211,153,.30) 60%, rgba(139,92,246,.40) 86%, transparent 98%);
+    animation:aurora-drift-2 32s ease-in-out infinite alternate;
+  }
+  .band.b3{
+    top:52%;height:26vh;opacity:.22;transform:rotate(-16deg);
+    background:linear-gradient(100deg, transparent 10%, rgba(139,92,246,.50) 38%, rgba(255,77,157,.38) 70%, transparent 96%);
+    animation:aurora-drift-3 38s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-drift-1{
+    from{transform:rotate(-13deg) translate3d(-3.5%,-1.5%,0)}
+    to  {transform:rotate(-11deg) translate3d(3.5%,2.5%,0)}
+  }
+  @keyframes aurora-drift-2{
+    from{transform:rotate(-9deg) translate3d(3%,1%,0)}
+    to  {transform:rotate(-11deg) translate3d(-3%,-2%,0)}
+  }
+  @keyframes aurora-drift-3{
+    from{transform:rotate(-16deg) translate3d(-2%,2%,0)}
+    to  {transform:rotate(-14deg) translate3d(2.5%,-1.5%,0)}
+  }
+
+  /* --- perspective grid --- */
+  body[data-bg="grid"] .grid-plane,
+  body[data-bg="grid"] .grid-horizon{display:block}
+  .grid-plane{
+    position:absolute;left:-30%;right:-30%;bottom:-4%;height:54%;
+    background-image:
+      linear-gradient(rgba(34,211,238,.34) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(255,77,157,.26) 1.5px, transparent 1.5px);
+    background-size:46px 46px;
+    transform:perspective(430px) rotateX(63deg);
+    transform-origin:50% 100%;
+    -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,.95) 26%, transparent 94%);
+            mask-image:linear-gradient(to top, rgba(0,0,0,.95) 26%, transparent 94%);
+  }
+  .grid-horizon{
+    position:absolute;left:0;right:0;bottom:47%;height:2px;
+    background:linear-gradient(90deg, transparent, rgba(255,77,157,.65) 22%, rgba(34,211,238,.85) 50%, rgba(255,77,157,.65) 78%, transparent);
+    box-shadow:0 0 18px 3px rgba(34,211,238,.35), 0 0 34px 6px rgba(255,77,157,.20);
+    opacity:.8;
+  }
+
+  /* --- stars & nebula --- */
+  body[data-bg="stars"] .stars,
+  body[data-bg="stars"] .nebula{display:block}
+  .stars{position:absolute;inset:0}
+  .stars.s1{
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 18%, rgba(255,255,255,.95) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 34% 64%, rgba(255,255,255,.80) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 57% 10%, rgba(207,250,254,.90) 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 71% 42%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 22%, rgba(255,255,255,.90) 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 24% 86%, rgba(255,255,255,.70) 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 46% 78%, rgba(253,224,255,.85) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 80% 74%, rgba(255,255,255,.80) 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 6% 52%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 94% 58%, rgba(207,250,254,.85) 50%, transparent 51%);
+    background-size:340px 340px;
+    animation:star-twinkle 5.5s ease-in-out infinite alternate;
+  }
+  .stars.s2{
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.65) 50%, transparent 51%),
+      radial-gradient(1px 1px at 48% 8%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 66% 58%, rgba(255,255,255,.60) 50%, transparent 51%),
+      radial-gradient(1px 1px at 84% 88%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1px 1px at 10% 72%, rgba(255,255,255,.60) 50%, transparent 51%),
+      radial-gradient(1px 1px at 38% 92%, rgba(255,255,255,.50) 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,.60) 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 34%, rgba(255,255,255,.50) 50%, transparent 51%);
+    background-size:230px 230px;background-position:60px 90px;
+    animation:star-twinkle 7.5s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes star-twinkle{from{opacity:.55}to{opacity:1}}
+  .nebula{position:absolute;border-radius:50%;filter:blur(60px)}
+  .nebula.n1{top:4%;left:-8%;width:46vw;height:34vh;background:rgba(139,92,246,.20)}
+  .nebula.n2{top:22%;right:-10%;width:44vw;height:36vh;background:rgba(34,211,238,.13)}
+  .nebula.n3{bottom:-6%;left:22%;width:48vw;height:30vh;background:rgba(255,77,157,.11)}
+
+  @media (prefers-reduced-motion: reduce){
+    .band,.stars{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- trial background switcher（試作用） ---------- */
+  .bg-switcher{
+    position:sticky;top:0;z-index:50;
+    background:rgba(4,6,14,.86);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.14);
+  }
+  .bg-switcher-inner{
+    max-width:880px;margin:0 auto;padding:10px 16px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+  }
+  .trial-badge{
+    font-size:11.5px;font-weight:900;letter-spacing:.12em;color:#fff;
+    background:linear-gradient(120deg,var(--pink-deep),var(--pink));
+    border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+  .trial-note{font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .bg-btn{
+    font:inherit;font-size:13px;font-weight:800;letter-spacing:.02em;
+    color:var(--ink-2);background:var(--panel);
+    border:1.5px solid var(--panel-line);border-radius:999px;
+    padding:5px 14px;cursor:pointer;white-space:nowrap;
+    transition:border-color .15s ease,color .15s ease,background .15s ease;
+  }
+  .bg-btn:hover{border-color:var(--cyan);color:#fff}
+  .bg-btn[aria-pressed="true"]{
+    color:#fff;border-color:var(--cyan);background:#2a1836;
+    box-shadow:inset 0 0 0 1px rgba(34,211,238,.35), 0 0 12px rgba(34,211,238,.22);
+  }
+  .bg-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
   .wrap{max-width:880px;margin:0 auto;padding:0 20px 56px;position:relative;z-index:1}
 
   /* ---------- header ---------- */
@@ -145,7 +315,21 @@
   footer .f-note{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
 </style>
 </head>
-<body>
+<body data-bg="aurora">
+
+<div class="bg-fx" aria-hidden="true">
+  <div class="band b1"></div>
+  <div class="band b2"></div>
+  <div class="band b3"></div>
+  <div class="grid-horizon"></div>
+  <div class="grid-plane"></div>
+  <div class="nebula n1"></div>
+  <div class="nebula n2"></div>
+  <div class="nebula n3"></div>
+  <div class="stars s1"></div>
+  <div class="stars s2"></div>
+</div>
+
 <div class="wrap">
 
   <header>
@@ -189,5 +373,6 @@
   </footer>
 
 </div>
+
 </body>
 </html>
